@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>神奈川地理クイズ</title>
+    <title>神奈川ナビゲーション・クエスト</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .hidden-screen { display: none !important; }
@@ -12,18 +12,27 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        /* 無効化されたボタンの見た目 */
+        button:disabled.opt-btn {
+            background-color: #f3f4f6 !important;
+            color: #9ca3af !important;
+            border-color: #e5e7eb !important;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans min-h-screen flex flex-col">
 
-<header class="bg-blue-600 text-white p-4 shadow-md">
+    <!-- ヘッダー（左側にY-TECロゴ・スマホ対応レスポンシブ） -->
+    <header class="bg-blue-600 text-white p-4 shadow-md">
         <div class="container mx-auto max-w-2xl flex items-center justify-between gap-3 min-h-[60px]">
             <!-- 左側のY-TECロゴ -->
             <div class="flex-shrink-0">
                 <img src="./images/y-tec-logo.jpg" alt="Y-TEC Logo" class="h-14 md:h-20 w-auto rounded-lg shadow-sm border border-blue-400 bg-white p-1">
             </div>
             
-            <!-- 右側のタイトル（スマホでは文字を少し小さく、左寄せに） -->
+            <!-- 右側のタイトル・サブタイトル -->
             <div class="flex-grow text-left md:text-center">
                 <h1 class="text-lg sm:text-xl md:text-2xl font-bold leading-tight">神奈川ナビゲーション・クエスト</h1>
                 <p class="text-[10px] sm:text-xs md:text-sm opacity-90 mt-1 leading-snug">あなたの地理力をテスト！神奈川完全制覇への道</p>
@@ -31,7 +40,17 @@
         </div>
     </header>
 
-    <main class="flex-grow container mx-auto max-w-2xl p-4 mt-6">
+    <main class="flex-grow container mx-auto max-w-2xl p-4 mt-4 md:mt-6">
+
+        <!-- 📢 お知らせ・更新情報エリア（トップ画面のみ表示） -->
+        <div id="announcement-box" class="bg-white rounded-xl shadow-sm border border-blue-200 p-4 mb-6 fade-in">
+            <h3 class="text-sm font-bold text-blue-800 flex items-center gap-1.5 border-b border-blue-100 pb-2 mb-2.5">
+                <span>📢</span> 更新情報・お知らせ
+            </h3>
+            <ul id="announcement-list" class="space-y-2 text-xs md:text-sm text-gray-700 max-h-28 overflow-y-auto pr-1">
+                <!-- JavaScriptから自動で読み込まれます -->
+            </ul>
+        </div>
 
         <!-- ① スタート画面 -->
         <div id="start-screen" class="bg-white rounded-xl shadow-lg p-6 md:p-8 fade-in">
@@ -130,12 +149,23 @@
     </main>
 
     <footer class="text-center p-4 mt-8 text-gray-500 text-sm">
-        <p>Ｙ-ＴＥＣ 日本交通横浜研修センター作成</p>
+        <p>&copy; 2026 第4期地理研究委員会 (Y-TEC)</p>
     </footer>
 
-<script>
-     // ==========================================
-        // 【管理者用】公開・非公開ジャンル管理
+    <script>
+        // ==========================================
+        // 【管理者用①】お知らせ・更新情報リスト
+        // ==========================================
+        // 新しいお知らせは一番上に追加してください。
+        // badge は '新規'（緑）・'修正'（オレンジ）・'改善'（青）が使えます。
+        const ANNOUNCEMENTS = [
+            { date: '2026.12.01', badge: '新規', text: '京浜交通圏（交差点名）の問題を追加しました！' },
+            { date: '2026.11.28', badge: '改善', text: 'トップ画面のデザインとY-TECロゴ表示をリニューアルしました。' },
+            { date: '2026.11.25', badge: '修正', text: '一部問題の選択肢表記を分かりやすく修正しました。' }
+        ];
+
+        // ==========================================
+        // 【管理者用②】公開・非公開ジャンル管理
         // ==========================================
         const ACTIVE_SETTINGS = {
             // ⭕ 現在公開中（ボタンが白色・選択可能）
@@ -177,6 +207,7 @@
         let selectedCategory = 'all';
         let selectedDifficulty = 'all';
 
+        const announcementBox = document.getElementById('announcement-box');
         const startScreen = document.getElementById('start-screen');
         const quizScreen = document.getElementById('quiz-screen');
         const resultScreen = document.getElementById('result-screen');
@@ -197,6 +228,27 @@
 
         const ACTIVE_CLASSES = ['bg-blue-600', 'text-white', 'font-bold', 'border-blue-600', 'shadow-sm'];
         const INACTIVE_CLASSES = ['bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-blue-50'];
+
+        // お知らせ一覧の描画
+        function renderAnnouncements() {
+            const listEl = document.getElementById('announcement-list');
+            if (!listEl) return;
+
+            listEl.innerHTML = ANNOUNCEMENTS.map(item => {
+                let badgeColor = 'bg-gray-100 text-gray-700';
+                if (item.badge === '新規') badgeColor = 'bg-emerald-100 text-emerald-800';
+                else if (item.badge === '修正') badgeColor = 'bg-amber-100 text-amber-800';
+                else if (item.badge === '改善') badgeColor = 'bg-blue-100 text-blue-800';
+
+                return `
+                    <li class="flex items-start gap-2 border-b border-gray-50 pb-1.5 last:border-none last:pb-0">
+                        <span class="text-gray-400 font-mono text-xs whitespace-nowrap mt-0.5">${item.date}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${badgeColor}">${item.badge}</span>
+                        <span class="leading-snug">${item.text}</span>
+                    </li>
+                `;
+            }).join('');
+        }
 
         function setupButtonGroup(buttons, onChange) {
             buttons.forEach(btn => {
@@ -221,9 +273,8 @@
             });
         }
 
-        // ★管理者設定に基づいてボタンをON/OFFする機能
+        // 管理者設定に基づいてボタンをON/OFFする機能
         function applyAdminSettings() {
-            // 交通圏の制御
             document.querySelectorAll('.region-btn').forEach(btn => {
                 const val = btn.dataset.value;
                 if (val !== 'all' && !ACTIVE_SETTINGS.regions.includes(val)) {
@@ -233,12 +284,9 @@
                 }
             });
 
-            // ジャンルの制御
             document.querySelectorAll('.category-btn').forEach(btn => {
                 const val = btn.dataset.value;
-                // ※データ側の表記ゆれ（地名）にも対応
                 const checkVal = val === '地名・施設名' ? '地名' : val;
-                
                 if (val !== 'all' && !ACTIVE_SETTINGS.categories.includes(val) && !ACTIVE_SETTINGS.categories.includes(checkVal)) {
                     btn.disabled = true;
                     btn.classList.remove(...ACTIVE_CLASSES, ...INACTIVE_CLASSES, 'active');
@@ -246,7 +294,6 @@
                 }
             });
 
-            // 難易度の制御
             document.querySelectorAll('.difficulty-btn').forEach(btn => {
                 const val = btn.dataset.value;
                 if (val !== 'all' && !ACTIVE_SETTINGS.difficulties.includes(val)) {
@@ -264,7 +311,6 @@
                 if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                 quizData = await response.json(); 
                 
-                // データ読み込み後に管理者設定を適用
                 applyAdminSettings();
                 
                 startBtn.disabled = false;
@@ -277,6 +323,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            renderAnnouncements();
             loadQuizData();
             setupButtonGroup(document.querySelectorAll('.region-btn'), val => selectedRegion = val);
             setupButtonGroup(document.querySelectorAll('.category-btn'), val => selectedCategory = val);
@@ -296,6 +343,14 @@
             startScreen.classList.add('hidden-screen');
             quizScreen.classList.add('hidden-screen');
             resultScreen.classList.add('hidden-screen');
+            
+            // お知らせ枠はスタート画面のときだけ表示
+            if (screenToShow === startScreen) {
+                announcementBox.classList.remove('hidden-screen');
+            } else {
+                announcementBox.classList.add('hidden-screen');
+            }
+
             screenToShow.classList.remove('hidden-screen');
             screenToShow.classList.remove('fade-in');
             void screenToShow.offsetWidth; 
@@ -319,6 +374,16 @@
             if (quizData.length === 0) return; 
 
             let filteredQuestions = quizData.filter(q => {
+                // 公開設定されている問題のみ抽出（指定なし選択時も非公開ジャンルが混ざらないように制御）
+                const isRegionAllowed = ACTIVE_SETTINGS.regions.includes(q.region);
+                const normalizedCat = q.category === '地名' ? '地名・施設名' : q.category;
+                const isCategoryAllowed = ACTIVE_SETTINGS.categories.includes(normalizedCat) || ACTIVE_SETTINGS.categories.includes(q.category);
+                const isDifficultyAllowed = ACTIVE_SETTINGS.difficulties.includes(q.difficulty);
+
+                if (!isRegionAllowed || !isCategoryAllowed || !isDifficultyAllowed) {
+                    return false;
+                }
+
                 const regionMatch = (selectedRegion === 'all' || q.region === selectedRegion);
                 const categoryMatch = (selectedCategory === 'all' || q.category === selectedCategory || (selectedCategory === '地名・施設名' && q.category === '地名'));
                 const difficultyMatch = (selectedDifficulty === 'all' || q.difficulty === selectedDifficulty);
@@ -326,7 +391,7 @@
             });
 
             if (filteredQuestions.length === 0) {
-                alert("選択した条件に該当する問題がありません。条件を変更してください。");
+                alert("選択した条件に該当する公開中の問題がありません。条件を変更してください。");
                 return;
             }
 
